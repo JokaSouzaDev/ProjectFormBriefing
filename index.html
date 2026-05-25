@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Briefing Exclusivo | Desenvolvimento de Web Premium</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #020205 0%, #050b1a 50%, #02040a 100%);
+            --card-bg: rgba(10, 18, 36, 0.45);
+            --card-border: rgba(255, 255, 255, 0.06);
+            --accent-blue: #0052ff;
+            --accent-glow: rgba(0, 82, 255, 0.4);
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --input-bg: rgba(5, 10, 20, 0.6);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+            overflow-x: hidden;
+        }
+
+        .bg-blur-1, .bg-blur-2 {
+            position: fixed;
+            width: 400px;
+            height: 400px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(0, 82, 255, 0.15) 0%, rgba(0,0,0,0) 70%);
+            z-index: -1;
+            filter: blur(60px);
+        }
+        .bg-blur-1 { top: -10%; left: -10%; }
+        .bg-blur-2 { bottom: -10%; right: -10%; }
+
+        .container {
+            width: 100%;
+            max-width: 760px;
+            perspective: 1000px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: containerAppear 0.8s ease-out;
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #ffffff 0%, #a5c2ff 100%);
+            background-clip: text; /* Versão padrão sem prefixo */
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 12px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 1rem;
+            font-weight: 400;
+        }
+
+        form {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 32px;
+            padding: 40px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), 
+                        0 0 40px 0 rgba(0, 82, 255, 0.05);
+            animation: containerAppear 1s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+        }
+
+        .form-section {
+            display: none;
+        }
+
+        .form-section.active {
+            display: block;
+            animation: scaleIn 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .section-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #ffffff;
+            margin-bottom: 28px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section-title span {
+            background: rgba(0, 82, 255, 0.15);
+            color: #548cff;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.95rem;
+            font-weight: 700;
+            border: 1px solid rgba(0, 82, 255, 0.3);
+        }
+
+        .input-group {
+            margin-bottom: 24px;
+            position: relative;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #d1d5db;
+            margin-bottom: 8px;
+            padding-left: 4px;
+        }
+
+        .input-group input[type="text"],
+        .input-group input[type="email"],
+        .input-group textarea {
+            width: 100%;
+            background: var(--input-bg);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 16px 20px;
+            color: var(--text-main);
+            font-size: 0.95rem;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            outline: none;
+        }
+
+        .input-group input:focus,
+        .input-group textarea:focus {
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 20px var(--accent-glow), inset 0 0 0 1px rgba(0, 82, 255, 0.2);
+            background: rgba(10, 20, 40, 0.8);
+        }
+
+        .input-group textarea {
+            resize: none;
+            height: 120px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 8px;
+        }
+
+        .grid-full {
+            grid-template-columns: 1fr;
+        }
+
+        .custom-option {
+            position: relative;
+            cursor: pointer;
+        }
+
+        .custom-option input {
+            position: absolute;
+            opacity: 0;
+            cursor: pointer;
+            height: 0;
+            width: 0;
+        }
+
+        .option-tile {
+            background: var(--input-bg);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 18px;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: #d1d5db;
+            transition: all 0.25s ease;
+            user-select: none;
+        }
+
+        .custom-option:hover .option-tile {
+            border-color: rgba(0, 82, 255, 0.4);
+            background: rgba(0, 82, 255, 0.03);
+        }
+
+        .custom-option input:checked + .option-tile {
+            background: rgba(0, 82, 255, 0.12);
+            border-color: var(--accent-blue);
+            color: #ffffff;
+            box-shadow: 0 0 15px rgba(0, 82, 255, 0.15);
+        }
+
+        .option-tile::before {
+            content: '';
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(255,255,255,0.2);
+            border-radius: 6px;
+            display: inline-block;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .custom-option input:checked + .option-tile::before {
+            background: var(--accent-blue);
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 8px var(--accent-blue);
+        }
+
+        .navigation-footer {
+            margin-top: 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            padding-top: 28px;
+        }
+
+        .progress-container {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .progress-text {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .progress-bar-bg {
+            width: 120px;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 10%;
+            background: linear-gradient(90deg, #0052ff, #00d2ff);
+            border-radius: 10px;
+            transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 14px 28px;
+            border-radius: 16px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            border: none;
+            outline: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--text-muted);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .btn-secondary:hover {
+            color: #ffffff;
+            border-color: rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .btn-primary {
+            background: var(--accent-blue);
+            color: #ffffff;
+            box-shadow: 0 8px 24px var(--accent-glow);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px rgba(0, 82, 255, 0.5);
+            background: #1a66ff;
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+        .btn:disabled {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .success-state {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .success-icon {
+            width: 72px;
+            height: 72px;
+            background: rgba(0, 82, 255, 0.1);
+            border: 1px solid rgba(0, 82, 255, 0.3);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 24px auto;
+            color: #38bdf8;
+            font-size: 2rem;
+            box-shadow: 0 0 30px rgba(0, 82, 255, 0.2);
+        }
+
+        .error-message {
+            color: #ef4444;
+            text-align: center;
+            margin-top: 15px;
+            font-size: 0.9rem;
+            display: none;
+        }
+
+        @keyframes containerAppear {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes scaleIn {
+            from { opacity: 0; transform: scale(0.97); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        @media (max-width: 640px) {
+            form { padding: 24px; border-radius: 24px; }
+            .options-grid { grid-template-columns: 1fr; }
+            header h1 { font-size: 1.8rem; }
+            .navigation-footer { flex-direction: column-reverse; gap: 24px; align-items: stretch; }
+            .btn-group { justify-content: space-between; }
+            .btn { flex: 1; }
+            .progress-container { align-items: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-blur-1"></div>
+    <div class="bg-blur-2"></div>
+
+    <div class="container">
+        <header>
+            <h1>Briefing de Projeto</h1>
+            <p>Vamos criar algo extraordinário e exclusivo para o seu negócio.</p>
+        </header>
+
+        <form id="briefingForm" action="https://api.staticforms.dev/submit" method="POST">
+            
+            <input type="hidden" name="apiKey" value="sf_2f395f5937589cfbc55788da">
+            <input type="hidden" name="subject" value="Novo Briefing Premium de Desenvolvimento Web">
+
+            <div class="form-section active" data-step="1">
+                <div class="section-title"><span>1</span> Identificação Básica</div>
+                
+                <div class="input-group">
+                    <label for="nome_empresa">Nome da empresa *</label>
+                    <input type="text" id="nome_empresa" name="name" placeholder="Ex: Nome da sua Marca" required>
+                </div>
+                <div class="input-group">
+                    <label for="nome_responsavel">Nome do responsável</label>
+                    <input type="text" id="nome_responsavel" name="nome_responsavel" placeholder="Quem cuidará do projeto?">
+                </div>
+                <div class="input-group">
+                    <label for="whatsapp">WhatsApp</label>
+                    <input type="text" id="whatsapp" name="whatsapp" placeholder="(00) 00000-0000">
+                </div>
+                <div class="input-group">
+                    <label for="email">E-mail *</label>
+                    <input type="email" id="email" name="email" placeholder="seu@email.com" required>
+                </div>
+                <div class="input-group">
+                    <label for="instagram">Instagram</label>
+                    <input type="text" id="instagram" name="instagram" placeholder="@suaempresa">
+                </div>
+                <div class="input-group">
+                    <label for="endereco">Endereço da empresa</label>
+                    <input type="text" id="endereco" name="endereco" placeholder="Cidade, Estado ou endereço completo">
+                </div>
+            </div>
+
+            <div class="form-section" data-step="2">
+                <div class="section-title"><span>2</span> O Ecossistema do Negócio</div>
+                
+                <div class="input-group">
+                    <label for="o_que_faz">O que sua empresa faz?</label>
+                    <textarea id="o_que_faz" name="o_que_faz" placeholder="Descreva a atividade principal..."></textarea>
+                </div>
+                <div class="input-group">
+                    <label for="servicos_produtos">Quais serviços/produtos oferece?</label>
+                    <textarea id="servicos_produtos" name="servicos_produtos" placeholder="Liste suas principais soluções..."></textarea>
+                </div>
+                <div class="input-group">
+                    <label for="tempo_atuacao">Há quanto tempo atua no mercado?</label>
+                    <input type="text" id="tempo_atuacao" name="tempo_atuacao" placeholder="Ex: 5 anos, Recém-criada">
+                </div>
+                <div class="input-group">
+                    <label for="diferencial">Qual o principal diferencial da empresa?</label>
+                    <textarea id="diferencial" name="diferencial" placeholder="O que faz vocês serem únicos no mercado?"></textarea>
+                </div>
+            </div>
+
+            <div class="form-section" data-step="3">
+                <div class="section-title"><span>3</span> Foco Estratégico</div>
+                <div class="input-group">
+                    <label style="margin-bottom: 16px;">Qual o principal objetivo que o site deve cumprir?</label>
+                    <div class="options-grid">
+                        <label class="custom-option"><input type="checkbox" name="objetivo_atrair" value="Sim"><div class="option-tile">Atrair clientes</div></label>
+                        <label class="custom-option"><input type="checkbox" name="objetivo_credibilidade" value="Sim"><div class="option-tile">Passar credibilidade</div></label>
+                        <label class="custom-option"><input type="checkbox" name="objetivo_portfolio" value="Sim"><div class="option-tile">Mostrar portfólio</div></label>
+                        <label class="custom-option"><input type="checkbox" name="objetivo_contatos" value="Sim"><div class="option-tile">Receber contatos</div></label>
+                        <label class="custom-option"><input type="checkbox" name="objetivo_vender" value="Sim"><div class="option-tile">Vender produtos</div></label>
+                        <label class="custom-option"><input type="checkbox" name="objetivo_agendamentos" value="Sim"><div class="option-tile">Agendamentos</div></label>
+                        <label class="custom-option"><input type="checkbox" name="objetivo_outro" value="Sim"><div class="option-tile">Outro objetivo</div></label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section" data-step="4">
+                <div class="section-title"><span>4</span> Alinhamento de Público</div>
+                
+                <div class="input-group">
+                    <label for="cliente_ideal">Quem é o cliente ideal da empresa?</label>
+                    <textarea id="cliente_ideal" name="cliente_ideal" placeholder="Descreva o perfil de quem compra de você..."></textarea>
+                </div>
+                <div class="input-group">
+                    <label for="faixa_etaria">Faixa etária predominante</label>
+                    <input type="text" id="faixa_etaria" name="faixa_etaria" placeholder="Ex: 25 a 45 anos">
+                </div>
+                <div class="input-group">
+                    <label for="regiao_publico">Região de atendimento</label>
+                    <input type="text" id="regiao_publico" name="regiao_publico" placeholder="Ex: Todo o Brasil, São Paulo Capital, Local">
+                </div>
+                <div class="input-group">
+                    <label for="tipo_publico">Tipo de público</label>
+                    <input type="text" id="tipo_publico" name="tipo_publico" placeholder="Ex: B2B (empresas), B2C (consumidor final), Premium">
+                </div>
+            </div>
+
+            <div class="form-section" data-step="5">
+                <div class="section-title"><span>5</span> Direcionamento de Estética</div>
+                
+                <div class="input-group">
+                    <label for="sites_gosta">Tem algum site que você gosta ou usa como referência?</label>
+                    <textarea id="sites_gosta" name="sites_gosta" placeholder="Insira links ou nomes de sites inspiradores..."></textarea>
+                </div>
+                <div class="input-group">
+                    <label for="empresa_inspiracao">Tem alguma empresa ou marca como inspiração geral?</label>
+                    <input type="text" id="empresa_inspiracao" name="empresa_inspiracao" placeholder="Ex: Apple pela simplicidade, Nubank pelo tom...">
+                </div>
+                <div class="input-group">
+                    <label for="cores_desejadas">Quais cores deseja usar no projeto?</label>
+                    <input type="text" id="cores_desejadas" name="cores_desejadas" placeholder="Escreva as cores ou envie códigos hexadecimais">
+                </div>
+                <div class="input-group">
+                    <label style="margin-bottom: 12px;">Existe uma identidade visual pronta ou logotipo?</label>
+                    <div class="options-grid">
+                        <label class="custom-option"><input type="checkbox" name="id_completa" value="Sim"><div class="option-tile">Tenho Identidade Completa</div></label>
+                        <label class="custom-option"><input type="checkbox" name="id_logo_apenas" value="Sim"><div class="option-tile">Tenho apenas o Logotipo</div></label>
+                        <label class="custom-option"><input type="checkbox" name="id_zero" value="Sim"><div class="option-tile">Não possuo (Criar do Zero)</div></label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section" data-step="6">
+                <div class="section-title"><span>6</span> Arquitetura e Páginas</div>
+                <div class="input-group">
+                    <label style="margin-bottom: 16px;">Selecione os blocos e seções que imagina no site:</label>
+                    <div class="options-grid">
+                        <label class="custom-option"><input type="checkbox" name="pag_inicial" value="Sim"><div class="option-tile">Página Inicial</div></label>
+                        <label class="custom-option"><input type="checkbox" name="pag_sobre" value="Sim"><div class="option-tile">Sobre a Empresa</div></label>
+                        <label class="custom-option"><input type="checkbox" name="pag_servicos" value="Sim"><div class="option-tile">Serviços</div></label>
+                        <label class="custom-option"><input type="checkbox" name="pag_produtos" value="Sim"><div class="option-tile">Produtos</div></label>
+                        <label class="custom-option"><input type="checkbox" name="pag_galeria" value="Sim"><div class="option-tile">Galeria/Fotos</div></label>
+                        <label class="custom-option"><input type="checkbox" name="pag_depoimentos" value="Sim"><div class="option-tile">Depoimentos</div></label>
+                        <label class="custom-option"><input type="checkbox" name="pag_blog" value="Sim"><div class="option-tile">Blog</div></label>
+                        <label class="custom-option"><input type="checkbox" name="pag_contato" value="Sim"><div class="option-tile">Contato</div></label>
+                        <label class="custom-option"><input type="checkbox" name="integra_whatsapp" value="Sim"><div class="option-tile">Botão WhatsApp</div></label>
+                        <label class="custom-option"><input type="checkbox" name="integra_instagram" value="Sim"><div class="option-tile">Feed Instagram</div></label>
+                        <label class="custom-option"><input type="checkbox" name="integra_maps" value="Sim"><div class="option-tile">Google Maps</div></label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section" data-step="7">
+                <div class="section-title"><span>7</span> Ativos de Conteúdo</div>
+                <div class="input-group">
+                    <label style="margin-bottom: 16px;">Como está a preparação dos materiais de texto e mídia?</label>
+                    <div class="options-grid grid-full">
+                        <label class="custom-option"><input type="checkbox" name="material_textos_prontos" value="Sim"><div class="option-tile">Os textos conceituais já estão prontos</div></label>
+                        <label class="custom-option"><input type="checkbox" name="material_fotos_profissionais" value="Sim"><div class="option-tile">Temos fotos profissionais prontas para uso</div></label>
+                        <label class="custom-option"><input type="checkbox" name="material_ajuda_copy" value="Sim"><div class="option-tile">Preciso de assessoria na criação de textos (Copywriting)</div></label>
+                        <label class="custom-option"><input type="checkbox" name="material_banco_imagens" value="Sim"><div class="option-tile">Dependeremos de curadoria de banco de imagens premium</div></label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section" data-step="8">
+                <div class="section-title"><span>8</span> Engenharia e Recursos</div>
+                <div class="input-group">
+                    <label style="margin-bottom: 16px;">Recursos técnicos adicionais necessários no desenvolvimento:</label>
+                    <div class="options-grid">
+                        <label class="custom-option"><input type="checkbox" name="func_formulario" value="Sim"><div class="option-tile">Formulário de Contato</div></label>
+                        <label class="custom-option"><input type="checkbox" name="func_whatsapp" value="Sim"><div class="option-tile">Botão WhatsApp</div></label>
+                        <label class="custom-option"><input type="checkbox" name="func_agendamento" value="Sim"><div class="option-tile">Agendamento Online</div></label>
+                        <label class="custom-option"><input type="checkbox" name="func_adm" value="Sim"><div class="option-tile">Painel Administrativo</div></label>
+                        <label class="custom-option"><input type="checkbox" name="func_login" value="Sim"><div class="option-tile">Sistema de Login</div></label>
+                        <label class="custom-option"><input type="checkbox" name="func_pagamento" value="Sim"><div class="option-tile">Gateway de Pagamento</div></label>
+                        <label class="custom-option"><input type="checkbox" name="func_seo" value="Sim"><div class="option-tile">SEO Avançado</div></label>
+                        <label class="custom-option"><input type="checkbox" name="func_animacao" value="Sim"><div class="option-tile">Animações Fluídas</div></label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section" data-step="9">
+                <div class="section-title"><span>9</span> Planejamento e Janela Comercial</div>
+                
+                <div class="input-group">
+                    <label for="prazo">Existe um prazo limite ou data ideal de lançamento?</label>
+                    <input type="text" id="prazo" name="prazo" placeholder="Ex: 30 dias, até o fim do próximo mês...">
+                </div>
+                <div class="input-group">
+                    <label for="orcamento">Orçamento aproximado alocado para o projeto</label>
+                    <input type="text" id="orcamento" name="message" placeholder="Ajudará a alinhar a tecnologia ideal ao projeto">
+                </div>
+            </div>
+
+            <div class="form-section" data-step="10">
+                <div class="section-title"><span>10</span> Expectativas Finais</div>
+                
+                <div class="input-group">
+                    <label for="observacoes">Alguma observação crucial não mencionada antes?</label>
+                    <textarea id="observacoes" name="observacoes" placeholder="Algum detalhe técnico, integração específica ou desejo pessoal..."></textarea>
+                </div>
+                <div class="input-group">
+                    <label for="expectativa">O que você mais espera do resultado final deste site?</label>
+                    <textarea id="expectativa" name="expectativa" placeholder="O que definirá o sucesso absoluto deste projeto para você?"></textarea>
+                </div>
+            </div>
+
+            <div class="form-section" id="successSection">
+                <div class="success-state">
+                    <div class="success-icon">✓</div>
+                    <h2>Briefing Concluído!</h2>
+                    <p style="color: var(--text-muted); margin-top: 12px; line-height: 1.6;">
+                        As informações estratégicas foram enviadas direto para o nosso ecossistema de criação.<br>Verifique sua caixa de e-mail em breve para os próximos passos exclusivos.
+                    </p>
+                </div>
+            </div>
+
+            <div class="error-message" id="errorMessage">Ocorreu um erro ao processar o envio. Por favor, tente novamente.</div>
+
+            <div class="navigation-footer" id="navFooter">
+                <div class="progress-container">
+                    <span class="progress-text" id="progressText">Etapa 1 de 10</span>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill" id="progressBar"></div>
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <button type="button" class="btn btn-secondary" id="btnPrev" disabled>Voltar</button>
+                    <button type="button" class="btn btn-primary" id="btnNext">Avançar</button>
+                </div>
+            </div>
+
+        </form>
+    </div>
+
+    <script>
+        const totalSteps = 10;
+        let currentStep = 1;
+
+        const form = document.getElementById('briefingForm');
+        const sections = document.querySelectorAll('.form-section');
+        const btnPrev = document.getElementById('btnPrev');
+        const btnNext = document.getElementById('btnNext');
+        const progressText = document.getElementById('progressText');
+        const progressBar = document.getElementById('progressBar');
+        const navFooter = document.getElementById('navFooter');
+        const errorMessage = document.getElementById('errorMessage');
+
+        function updateFormUI() {
+            sections.forEach(section => {
+                if(parseInt(section.getAttribute('data-step')) === currentStep) {
+                    section.classList.add('active');
+                } else {
+                    section.classList.remove('active');
+                }
+            });
+
+            btnPrev.disabled = currentStep === 1;
+            
+            if (currentStep === totalSteps) {
+                btnNext.textContent = 'Enviar Briefing';
+                btnNext.style.background = 'linear-gradient(135deg, #0052ff 0%, #00d2ff 100%)';
+            } else {
+                btnNext.textContent = 'Avançar';
+                btnNext.style.background = 'var(--accent-blue)';
+            }
+
+            const progressPercentage = (currentStep / totalSteps) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+            progressText.textContent = `Etapa ${currentStep} de ${totalSteps}`;
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        btnNext.addEventListener('click', () => {
+            if(currentStep === 1) {
+                const nomeEmpresa = document.getElementById('nome_empresa');
+                const email = document.getElementById('email');
+                let valid = true;
+
+                if(!nomeEmpresa.value.trim()) {
+                    nomeEmpresa.style.borderColor = '#ef4444';
+                    valid = false;
+                } else {
+                    nomeEmpresa.style.borderColor = 'rgba(255, 255, 255, 0.08)';
+                }
+
+                if(!email.value.trim() || !email.value.includes('@')) {
+                    email.style.borderColor = '#ef4444';
+                    valid = false;
+                } else {
+                    email.style.borderColor = 'rgba(255, 255, 255, 0.08)';
+                }
+
+                if(!valid) return;
+            }
+
+            if (currentStep < totalSteps) {
+                currentStep++;
+                updateFormUI();
+            } else {
+                sendFormDataViaAPI();
+            }
+        });
+
+        btnPrev.addEventListener('click', () => {
+            if (currentStep > 1) {
+                currentStep--;
+                errorMessage.style.display = 'none';
+                updateFormUI();
+            }
+        });
+
+        function sendFormDataViaAPI() {
+            btnNext.disabled = true;
+            btnNext.textContent = 'Enviando...';
+            errorMessage.style.display = 'none';
+
+            const formData = new FormData(form);
+            const object = {};
+            formData.forEach((value, key) => object[key] = value);
+            const json = JSON.stringify(object);
+
+            fetch(form.action, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: json
+            })
+            .then(async (response) => {
+                if (response.ok) {
+                    sections.forEach(s => s.classList.remove('active'));
+                    document.getElementById('successSection').classList.add('active');
+                    navFooter.style.display = 'none';
+                } else {
+                    throw new Error('Erro na resposta da API');
+                }
+            })
+            .catch((error) => {
+                console.error(error);
+                btnNext.disabled = false;
+                btnNext.textContent = 'Enviar Briefing';
+                errorMessage.style.display = 'block';
+            });
+        }
+
+        updateFormUI();
+    </script>
+</body>
+</html>
